@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kana Dojo — Hiragana, Katakana &amp; Kanji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F1EAD6;
+      --paper-deep: #E7DEC5;
+      --card-bg: #FBF7EC;
+      --ink: #1E1B16;
+      --ink-soft: #4A453C;
+      --shu: #BF3B2A;
+      --shu-dark: #8F2A1E;
+      --ai: #1E4E6B;
+      --moss: #5C6B4F;
+      --line: rgba(30, 27, 22, 0.14);
+      --radius: 18px;
+      --shadow-card: 0 14px 30px rgba(30, 27, 22, 0.12), 0 2px 6px rgba(30, 27, 22, 0.08);
+    }
+    [data-theme="dark"] {
+      --paper: #121212;
+      --paper-deep: #1e1e1e;
+      --card-bg: #242424;
+      --ink: #e0e0e0;
+      --ink-soft: #a0a0a0;
+      --shu: #e5533d;
+      --shu-dark: #ff8a70;
+      --ai: #4a90e2;
+      --moss: #7ca962;
+      --line: rgba(255, 255, 255, 0.14);
+      --shadow-card: 0 14px 30px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background:
+        radial-gradient(ellipse at 20% -10%, rgba(191, 59, 42, 0.05), transparent 55%),
+        radial-gradient(ellipse at 100% 110%, rgba(30, 78, 107, 0.06), transparent 50%),
+        var(--paper);
+      color: var(--ink);
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      overflow-x: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+    .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 22px 18px 40px; display: flex; flex-direction: column; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .top-bar-right { display: flex; gap: 6px; }
+    .icon-btn { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+    .streak-badge { font-size: 12px; font-weight: 700; color: var(--shu); }
+
+    header { text-align: center; margin-bottom: 12px; }
+    .brand .kanji { font-family: 'Noto Serif JP', serif; font-weight: 900; font-size: 34px; color: var(--ink); letter-spacing: 2px; }
+    .brand .romaji { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--ink-soft); }
+    .tagline { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+
+    .view-select { display: flex; gap: 6px; margin-bottom: 12px; }
+    .view-btn {
+      flex: 1; padding: 9px 4px; border: 1px solid var(--ink); background: transparent; border-radius: 12px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+    }
+    .view-btn.active { background: var(--ink); color: var(--paper); }
+
+    .settings-panel { display: none; background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow-card); font-size: 13px; }
+    .settings-panel.open { display: block; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row label { color: var(--ink-soft); flex: 1; }
+    .settings-row input[type="range"] { width: 110px; accent-color: var(--shu); }
+    .switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-track { position: absolute; inset: 0; background: var(--paper-deep); border: 1px solid var(--line); border-radius: 20px; cursor: pointer; transition: .2s; }
+    .switch-track::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: var(--ink-soft); border-radius: 50%; transition: .2s; }
+    .switch input:checked + .switch-track { background: var(--shu); border-color: var(--shu); }
+    .switch input:checked + .switch-track::before { transform: translateX(16px); background: #fff; }
+    .settings-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .settings-actions button { flex: 1; font-family: inherit; font-size: 12px; font-weight: 700; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+    .settings-actions button.danger { color: var(--shu); border-color: var(--shu); }
+
+    .mode-select { display: flex; gap: 5px; margin: 10px 0 8px; flex-wrap: wrap; }
+    .mode-btn { flex: 1 1 22%; min-width: 68px; padding: 8px 3px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.1); border-radius: 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; transition: all .18s ease; }
+    .mode-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .yoon-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--ink-soft); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+
+    .study-tabs { display: flex; gap: 6px; margin: 10px 0; }
+    .study-tab { flex: 1; padding: 7px 4px; border: 1px dashed var(--line); background: transparent; border-radius: 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+    .study-tab.active { border-style: solid; border-color: var(--shu); color: var(--shu); background: rgba(191, 59, 42, 0.08); }
+
+    .ranks { display: flex; justify-content: space-between; margin: 6px 0 6px; font-size: 11px; color: var(--ink-soft); }
+    .rank-item { text-align: center; flex: 1; }
+    .rank-item .num { font-family: 'Noto Serif JP', serif; font-weight: 900; font-size: 16px; display: block; color: var(--ink); }
+    .progress-track { height: 6px; background: var(--paper-deep); border-radius: 4px; overflow: hidden; margin-bottom: 10px; border: 1px solid var(--line); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--moss), var(--ai)); width: 0%; transition: width .4s ease; }
+    .accuracy-line { text-align: center; font-size: 11px; color: var(--ink-soft); margin-bottom: 6px; }
+
+    .card-zone { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 320px; }
+    .scene { width: 100%; max-width: 320px; aspect-ratio: 1 / 1.05; perspective: 1400px; }
+    .card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2, .9, .25, 1); cursor: pointer; border-radius: var(--radius); }
+    .card.flipped { transform: rotateY(180deg); }
+    .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius); background: var(--card-bg); border: 1px solid var(--line); box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+    .face.back { transform: rotateY(180deg); }
+    .kana-glyph { font-family: 'Noto Serif JP', serif; font-weight: 700; font-size: min(25vw, 110px); line-height: 1; color: var(--ink); }
+    .kana-glyph.katakana-glyph { color: var(--ai); }
+    .kana-glyph.kanji-glyph { color: var(--shu-dark); }
+    .audio-btn { position: absolute; top: 12px; right: 12px; background: none; border: none; font-size: 20px; cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
+    .audio-btn:hover { opacity: 1; }
+    .romaji-big { font-weight: 700; font-size: 34px; color: var(--ink); margin-bottom: 2px; }
+    .back .subtype { font-size: 11px; letter-spacing: 2px; color: var(--ink-soft); margin-bottom: 12px; }
+    .example-box { font-size: 14px; color: var(--ink); background: rgba(0,0,0,0.04); padding: 6px 12px; border-radius: 8px; text-align: center; }
+
+    .stamp { position: absolute; width: 80px; height: 80px; border: 4px solid var(--shu); border-radius: 10px; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg) scale(0.4); opacity: 0; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 15px; font-weight: 900; color: var(--shu); pointer-events: none; z-index: 5; }
+    .stamp.stamping { animation: stampDown .55s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+    @keyframes stampDown {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(2.2); }
+      45% { opacity: 0.95; transform: translate(-50%, -50%) rotate(-18deg) scale(0.92); }
+      60% { transform: translate(-50%, -50%) rotate(-18deg) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(1); }
+    }
+
+    .actions { display: flex; gap: 12px; width: 100%; max-width: 320px; margin-top: 20px; }
+    .action-btn { flex: 1; padding: 12px 8px; border-radius: 14px; border: none; font-family: inherit; font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; cursor: pointer; color: #fff; }
+    .action-btn:active { transform: scale(0.96); }
+    .btn-again { background: var(--ink-soft); }
+    .btn-good { background: var(--shu); }
+    .tap-first-hint { font-size: 11px; color: var(--ink-soft); margin-top: 16px; }
+
+    .quiz-zone { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 320px; width: 100%; }
+    .quiz-zone.active { display: flex; }
+    .quiz-timer { font-family: 'Noto Serif JP', serif; font-weight: 900; font-size: 15px; color: var(--shu); margin-bottom: 6px; min-height: 18px; }
+    .quiz-score { font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
+    .quiz-card { width: 100%; max-width: 320px; aspect-ratio: 1 / 0.75; background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 18px; }
+    .quiz-card .kana-glyph { font-size: min(22vw, 90px); }
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 320px; }
+    .quiz-opt { padding: 14px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-bg); font-family: inherit; font-weight: 700; font-size: 15px; color: var(--ink); cursor: pointer; transition: transform .12s ease; }
+    .quiz-opt:active { transform: scale(0.96); }
+    .quiz-opt.correct { background: var(--moss); color: #fff; border-color: var(--moss); }
+    .quiz-opt.wrong { background: var(--shu); color: #fff; border-color: var(--shu); }
+
+    .chrono-start { text-align: center; }
+    .chrono-start button { font-family: inherit; font-weight: 700; font-size: 14px; padding: 12px 26px; border-radius: 14px; border: none; background: var(--shu); color: #fff; cursor: pointer; }
+    .chrono-best { font-size: 11px; color: var(--ink-soft); margin-top: 10px; }
+
+    .result-card { text-align: center; background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 26px 20px; max-width: 300px; }
+    .result-card .big-score { font-family: 'Noto Serif JP', serif; font-weight: 900; font-size: 46px; color: var(--shu); }
+    .result-card .result-label { font-size: 12px; color: var(--ink-soft); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+    .result-card button { margin-top: 16px; font-family: inherit; font-weight: 700; font-size: 13px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink); color: var(--paper); cursor: pointer; }
+
+    .footer-bar { display: flex; justify-content: space-between; margin-top: 24px; font-size: 10px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px; }
+    input[type="file"] { display: none; }
+
+    /* -------- Grilles de référence -------- */
+    #gridView { display: none; }
+    .grid-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .grid-tab { flex: 1; padding: 8px 4px; border: 1px dashed var(--line); background: transparent; border-radius: 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+    .grid-tab.active { border-style: solid; border-color: var(--ai); color: var(--ai); background: rgba(30, 78, 107, 0.08); }
+    .grid-panel { display: none; }
+    .grid-panel.active { display: block; }
+    .gz-section-title { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 1.5px; margin: 14px 0 6px; }
+    .gz-section-title:first-child { margin-top: 0; }
+    .gz-row { display: grid; grid-template-columns: 22px repeat(5, 1fr); gap: 4px; margin-bottom: 4px; }
+    .gz-row.yoon { grid-template-columns: 22px repeat(3, 1fr); }
+    .gz-label { display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--ink-soft); }
+    .gz-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; gap: 1px; }
+    .gz-cell:active { transform: scale(0.93); }
+    .gz-cell .ch { font-family: 'Noto Serif JP', serif; font-weight: 700; font-size: 16px; line-height: 1; }
+    .gz-cell .rj { font-size: 7.5px; color: var(--ink-soft); }
+    .gz-cell.empty { visibility: hidden; border: none; background: none; }
+
+    .kanji-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+    .kanji-cell { aspect-ratio: 0.82; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; padding: 4px; gap: 2px; text-align: center; }
+    .kanji-cell:active { transform: scale(0.94); }
+    .kanji-cell .ch { font-family: 'Noto Serif JP', serif; font-weight: 700; font-size: 22px; color: var(--shu-dark); line-height: 1; }
+    .kanji-cell .rj { font-size: 9px; font-weight: 700; color: var(--ink); }
+    .kanji-cell .mn { font-size: 8px; color: var(--ink-soft); }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <span class="streak-badge" id="streakBadge">🔥 Série : 0</span>
+      <div class="top-bar-right">
+        <button class="icon-btn" id="settingsToggle">⚙️ Réglages</button>
+        <button class="icon-btn" id="themeToggle">🌙 Nuit</button>
+      </div>
+    </div>
+
+    <header>
+      <div class="brand"><span class="kanji">仮名道場</span></div>
+      <div class="romaji">KANA DOJO</div>
+      <div class="tagline">Maîtrise les Hiragana, Katakana &amp; Kanji</div>
+    </header>
+
+    <div class="view-select">
+      <button class="view-btn active" id="viewStudyBtn">🗂️ Étudier</button>
+      <button class="view-btn" id="viewGridsBtn">📊 Grilles</button>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-row">
+        <label for="autoplayToggle">Lecture audio automatique à l'ouverture de la carte</label>
+        <label class="switch">
+          <input type="checkbox" id="autoplayToggle" checked />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="settings-row">
+        <label for="rateRange">Vitesse de la voix</label>
+        <input type="range" id="rateRange" min="0.5" max="1.2" step="0.1" value="0.8" />
+      </div>
+      <div class="settings-actions">
+        <button id="exportBtn">⬇️ Exporter</button>
+        <button id="importBtn">⬆️ Importer</button>
+        <button id="resetBtn" class="danger">Réinitialiser</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" />
+    </div>
+
+    <!-- ============ VUE ÉTUDIER ============ -->
+    <div id="studyView">
+      <div class="mode-select" id="modeSelect">
+        <button class="mode-btn active" data-mode="hiragana">Hiragana</button>
+        <button class="mode-btn" data-mode="katakana">Katakana</button>
+        <button class="mode-btn" data-mode="kanji">Kanji</button>
+        <button class="mode-btn" data-mode="both">Kana Mix</button>
+      </div>
+      <div class="yoon-row" id="yoonRow">
+        <label class="switch">
+          <input type="checkbox" id="yoonToggle" />
+          <span class="switch-track"></span>
+        </label>
+        <span>Inclure les combinaisons (きゃ, しゅ, ちょ…)</span>
+      </div>
+
+      <div class="study-tabs" id="studyTabs">
+        <button class="study-tab active" data-study="cards">🗂️ Cartes</button>
+        <button class="study-tab" data-study="quiz">❓ QCM</button>
+        <button class="study-tab" data-study="chrono">⏱️ Chrono</button>
+      </div>
+
+      <div class="ranks">
+        <div class="rank-item"><span class="num" id="rankBeginner">0</span>Apprentissage</div>
+        <div class="rank-item"><span class="num" id="rankMiddle">0</span>Moyen</div>
+        <div class="rank-item"><span class="num" id="rankAdvanced">0</span>Acquis</div>
+        <div class="rank-item"><span class="num" id="rankMaster">0</span>Maître</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="accuracy-line" id="accuracyLine">Précision globale : —</div>
+
+      <div class="card-zone" id="cardZone">
+        <div class="scene">
+          <div class="card" id="card">
+            <div class="face front">
+              <button class="audio-btn" id="audioBtnFront" title="Ecouter">🔊</button>
+              <div class="kana-glyph" id="glyph">あ</div>
+              <div class="stamp" id="stamp">合格</div>
+            </div>
+            <div class="face back">
+              <button class="audio-btn" id="audioBtnBack" title="Ecouter">🔊</button>
+              <div class="romaji-big" id="romajiBack">a</div>
+              <div class="subtype" id="subtypeBack">HIRAGANA</div>
+              <div class="example-box" id="exampleBox">Ex: あめ (pluie)</div>
+            </div>
+          </div>
+        </div>
+        <div class="actions" id="actions" style="visibility:hidden">
+          <button class="action-btn btn-again" id="btnAgain">Encore (←)</button>
+          <button class="action-btn btn-good" id="btnGood">Je connais (→)</button>
+        </div>
+        <div class="tap-first-hint" id="tapHint">Clique sur la carte pour révéler la lecture</div>
+      </div>
+
+      <div class="quiz-zone" id="quizZone">
+        <div class="quiz-score" id="quizScore">Score de la session : 0 / 0</div>
+        <div class="quiz-card"><div class="kana-glyph" id="quizGlyph">あ</div></div>
+        <div class="quiz-options" id="quizOptions"></div>
+      </div>
+
+      <div class="quiz-zone" id="chronoZone">
+        <div class="chrono-start" id="chronoStart">
+          <p style="color:var(--ink-soft); font-size:13px;">60 secondes pour enchaîner un maximum de lectures correctes.</p>
+          <button id="chronoStartBtn">Commencer le défi</button>
+          <div class="chrono-best" id="chronoBest">Record : 0</div>
+        </div>
+        <div id="chronoPlay" style="display:none; width:100%; flex-direction:column; align-items:center;">
+          <div class="quiz-timer" id="chronoTimer">60s</div>
+          <div class="quiz-score" id="chronoScore">Score : 0</div>
+          <div class="quiz-card"><div class="kana-glyph" id="chronoGlyph">あ</div></div>
+          <div class="quiz-options" id="chronoOptions"></div>
+        </div>
+        <div class="result-card" id="chronoResult" style="display:none;">
+          <div class="result-label">Défi terminé</div>
+          <div class="big-score" id="chronoFinalScore">0</div>
+          <div style="font-size:12px; color:var(--ink-soft);">bonnes réponses en 60s</div>
+          <button id="chronoRestartBtn">Rejouer</button>
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <span>Sauvegarde automatique</span>
+        <span id="totalReviewedLine">0 cartes vues</span>
+      </div>
+    </div>
+
+    <!-- ============ VUE GRILLES ============ -->
+    <div id="gridView">
+      <div class="grid-tabs" id="gridTabs">
+        <button class="grid-tab active" data-grid="hiragana">Hiragana</button>
+        <button class="grid-tab" data-grid="katakana">Katakana</button>
+        <button class="grid-tab" data-grid="kanji">Kanji</button>
+      </div>
+      <div class="grid-panel active" id="gridHiragana"></div>
+      <div class="grid-panel" id="gridKatakana"></div>
+      <div class="grid-panel" id="gridKanji"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // ================================================================
+      // CONTENU
+      // ================================================================
+      const HIRAGANA = [
+        ['あ', 'a', 'あめ', 'pluie'], ['い', 'i', 'いぬ', 'chien'], ['う', 'u', 'うみ', 'mer'], ['え', 'e', 'えき', 'gare'], ['お', 'o', 'おにぎり', 'onigiri'],
+        ['か', 'ka', '川 (かわ)', 'rivière'], ['き', 'ki', '木 (き)', 'arbre'], ['く', 'ku', '車 (くるま)', 'voiture'], ['け', 'ke', '毛 (け)', 'cheveu'], ['こ', 'ko', '心 (こころ)', 'cœur'],
+        ['さ', 'sa', '魚 (さかな)', 'poisson'], ['し', 'shi', '塩 (しお)', 'sel'], ['す', 'su', '寿司 (すし)', 'sushi'], ['せ', 'se', '世界 (せかい)', 'monde'], ['そ', 'so', '空 (そら)', 'ciel'],
+        ['た', 'ta', '卵 (たまご)', 'œuf'], ['ち', 'chi', '地下 (ちか)', 'sous-sol'], ['つ', 'tsu', '月 (つき)', 'lune'], ['て', 'te', '手 (て)', 'main'], ['と', 'to', '鳥 (とり)', 'oiseau'],
+        ['な', 'na', '夏 (なつ)', 'été'], ['に', 'ni', '肉 (にく)', 'viande'], ['ぬ', 'nu', '犬 (いぬ)', 'chien'], ['ね', 'ne', '猫 (ねこ)', 'chat'], ['の', 'no', '山 (やま) の', 'de (possession)'],
+        ['は', 'ha', '花 (はな)', 'fleur'], ['ひ', 'hi', '光 (ひかり)', 'lumière'], ['ふ', 'fu', '船 (ふね)', 'bateau'], ['へ', 'he', '部屋 (へや)', 'chambre'], ['ほ', 'ho', '星 (ほし)', 'étoile'],
+        ['ま', 'ma', '町 (まち)', 'ville'], ['み', 'mi', '水 (みず)', 'eau'], ['む', 'mu', '虫 (むし)', 'insecte'], ['め', 'me', '目 (め)', 'œil'], ['も', 'mo', '森 (もり)', 'forêt'],
+        ['や', 'ya', '山 (やま)', 'montagne'], ['ゆ', 'yu', '雪 (ゆき)', 'neige'], ['よ', 'yo', '夜 (よる)', 'nuit'],
+        ['ら', 'ra', 'ライオン', 'lion'], ['り', 'ri', 'リンゴ', 'pomme'], ['る', 'ru', '留守 (るす)', 'absence'], ['れ', 're', '歴史 (れきし)', 'histoire'], ['ろ', 'ro', '六 (ろく)', 'six'],
+        ['わ', 'wa', 'ワニ', 'crocodile'], ['を', 'wo', '〜を', 'particule o'], ['ん', 'n', '本 (ほん)', 'livre'],
+        ['が', 'ga', '外国 (がいこく)', 'étranger'], ['ぎ', 'gi', '銀行 (ぎんこう)', 'banque'], ['ぐ', 'gu', '軍隊 (ぐんたい)', 'armée'], ['げ', 'ge', 'ゲーム', 'jeu'], ['ご', 'go', 'ご飯 (ごはん)', 'riz/repas'],
+        ['ざ', 'za', '雑誌 (ざっし)', 'magazine'], ['じ', 'ji', '時間 (じかん)', 'temps'], ['ず', 'zu', '図鑑 (ずかん)', 'encyclopédie'], ['ぜ', 'ze', '全部 (ぜんぶ)', 'tout'], ['ぞ', 'zo', '象 (ぞう)', 'éléphant'],
+        ['だ', 'da', '大学 (だいがく)', 'université'], ['ぢ', 'ji', '鼻血 (はなぢ)', 'saignement de nez'], ['づ', 'zu', 'つづく', 'à suivre'], ['で', 'de', '電車 (でんしゃ)', 'train'], ['ど', 'do', 'ドア', 'porte'],
+        ['ば', 'ba', 'バス', 'bus'], ['び', 'bi', '病院 (びょういん)', 'hôpital'], ['ぶ', 'bu', '豚 (ぶた)', 'porc'], ['べ', 'be', '勉強 (べんきょう)', 'études'], ['ぼ', 'bo', '帽子 (ぼうし)', 'chapeau'],
+        ['ぱ', 'pa', 'パン', 'pain'], ['ぴ', 'pi', 'ピンク', 'rose'], ['ぷ', 'pu', 'プール', 'piscine'], ['ぺ', 'pe', 'ペン', 'stylo'], ['ぽ', 'po', 'ポケット', 'poche']
+      ].map(([k, r, ex, tr]) => ({ kana: k, romaji: r, example: ex, trans: tr, type: 'hiragana' }));
+
+      const HIRAGANA_YOON = [
+        ['きゃ', 'kya', 'きゃく (客)', 'client'], ['きゅ', 'kyu', 'きゅうり', 'concombre'], ['きょ', 'kyo', 'きょう (今日)', "aujourd'hui"],
+        ['しゃ', 'sha', 'しゃしん (写真)', 'photo'], ['しゅ', 'shu', 'しゅくだい (宿題)', 'devoir'], ['しょ', 'sho', 'しょくじ (食事)', 'repas'],
+        ['ちゃ', 'cha', 'おちゃ (お茶)', 'thé'], ['ちゅ', 'chu', 'ちゅうい (注意)', 'attention'], ['ちょ', 'cho', 'ちょきん (貯金)', 'épargne'],
+        ['にゃ', 'nya', 'こんにゃく', 'konjac'], ['にゅ', 'nyu', 'にゅうがく (入学)', 'admission'], ['にょ', 'nyo', 'にょきにょき', 'pousser (onomatopée)'],
+        ['ひゃ', 'hya', 'ひゃく (百)', 'cent'], ['ひゅ', 'hyu', 'ひゅうひゅう', 'vent (onomatopée)'], ['ひょ', 'hyo', 'ひょう (豹)', 'léopard'],
+        ['みゃ', 'mya', 'みゃく (脈)', 'pouls'], ['みゅ', 'myu', 'みゅう', 'miaou'], ['みょ', 'myo', 'みょうじ (名字)', 'nom de famille'],
+        ['りゃ', 'rya', 'りゃくご (略語)', 'abréviation'], ['りゅ', 'ryu', 'りゅう (竜)', 'dragon'], ['りょ', 'ryo', 'りょこう (旅行)', 'voyage'],
+        ['ぎゃ', 'gya', 'ぎゃく (逆)', 'inverse'], ['ぎゅ', 'gyu', 'ぎゅうにゅう (牛乳)', 'lait'], ['ぎょ', 'gyo', 'ぎょざ (餃子)', 'gyoza'],
+        ['じゃ', 'ja', 'じゃがいも', 'pomme de terre'], ['じゅ', 'ju', 'じゅぎょう (授業)', 'cours'], ['じょ', 'jo', 'じょせい (女性)', 'femme'],
+        ['びゃ', 'bya', 'さんびゃく (三百)', 'trois cents'], ['びゅ', 'byu', 'びゅう (謬)', 'erreur (rare)'], ['びょ', 'byo', 'びょういん (病院)', 'hôpital'],
+        ['ぴゃ', 'pya', 'いっぴゃく', 'cent (rare, comptage)'], ['ぴゅ', 'pyu', 'ぴゅう', 'vent (rare)'], ['ぴょ', 'pyo', 'ぴょんぴょん', 'sauter (onomatopée)']
+      ].map(([k, r, ex, tr]) => ({ kana: k, romaji: r, example: ex, trans: tr, type: 'hiragana' }));
+
+      const KATAKANA = [
+        ['ア', 'a', 'アメリカ', 'Amérique'], ['イ', 'i', '犬 (イヌ)', 'Chien'], ['ウ', 'u', 'ウェブ', 'Web'], ['エ', 'e', 'エアコン', 'Climatiseur'], ['オ', 'o', 'オレンジ', 'Orange'],
+        ['カ', 'ka', 'カメラ', 'Appareil photo'], ['キ', 'ki', 'キャンプ', 'Camping'], ['ク', 'ku', 'クラス', 'Classe'], ['ケ', 'ke', 'ケーキ', 'Gâteau'], ['コ', 'ko', 'コーヒー', 'Café'],
+        ['サ', 'sa', 'サッカー', 'Football'], ['シ', 'shi', 'シャツ', 'Chemise'], ['ス', 'su', 'スポーツ', 'Sport'], ['セ', 'se', 'セーター', 'Pull'], ['ソ', 'so', 'ソファ', 'Canapé'],
+        ['タ', 'ta', 'タクシー', 'Taxi'], ['チ', 'chi', 'チーム', 'Équipe'], ['ツ', 'tsu', 'ツアー', 'Tournée'], ['テ', 'te', 'テスト', 'Test'], ['ト', 'to', 'トマト', 'Tomate'],
+        ['ナ', 'na', 'ナイフ', 'Couteau'], ['ニ', 'ni', 'ニュース', 'Actualités'], ['ヌ', 'nu', 'ヌードル', 'Nouilles'], ['ネ', 'ne', 'ネクタイ', 'Cravate'], ['ノ', 'no', 'ノート', 'Cahier'],
+        ['ハ', 'ha', 'ハワイ', 'Hawaï'], ['ヒ', 'hi', 'ヒーロー', 'Héros'], ['フ', 'fu', 'フランス', 'France'], ['ヘ', 'he', 'ヘリコプター', 'Hélicoptère'], ['ホ', 'ho', 'ホテル', 'Hôtel'],
+        ['マ', 'ma', 'マンガ', 'Manga'], ['ミ', 'mi', 'ミルク', 'Lait'], ['ム', 'mu', 'ムービー', 'Film'], ['メ', 'me', 'メニュー', 'Menu'], ['モ', 'mo', 'モデル', 'Modèle'],
+        ['ヤ', 'ya', '野菜 (ヤサイ)', 'Légume'], ['ユ', 'yu', 'ユーモア', 'Humour'], ['ヨ', 'yo', 'ヨーグルト', 'Yaourt'],
+        ['ラ', 'ra', 'ラジオ', 'Radio'], ['リ', 'ri', 'リンゴ', 'Pomme'], ['ル', 'ru', 'ルール', 'Règle'], ['レ', 're', 'レストラン', 'Restaurant'], ['ロ', 'ro', 'ロボット', 'Robot'],
+        ['ワ', 'wa', 'ワイン', 'Vin'], ['ヲ', 'wo', 'ヲタク', 'Otaku'], ['ン', 'n', 'ラーメン', 'Ramen']
+      ].map(([k, r, ex, tr]) => ({ kana: k, romaji: r, example: ex, trans: tr, type: 'katakana' }));
+
+      const KATAKANA_YOON = [
+        ['キャ', 'kya', 'キャンプ', 'camping'], ['キュ', 'kyu', 'キュート', 'mignon'], ['キョ', 'kyo', 'キョウリュウ', 'dinosaure (rare)'],
+        ['シャ', 'sha', 'シャワー', 'douche'], ['シュ', 'shu', 'シュークリーム', 'chou à la crème'], ['ショ', 'sho', 'ショッピング', 'shopping'],
+        ['チャ', 'cha', 'チャンス', 'chance'], ['チュ', 'chu', 'チュートリアル', 'tutoriel'], ['チョ', 'cho', 'チョコレート', 'chocolat'],
+        ['ニャ', 'nya', 'ニャー', 'miaou'], ['ニュ', 'nyu', 'ニュース', 'actualités'], ['ニョ', 'nyo', 'ニョッキ', 'gnocchi (rare)'],
+        ['ヒャ', 'hya', 'ヒャク', 'cent (rare)'], ['ヒュ', 'hyu', 'ヒューマン', 'humain'], ['ヒョ', 'hyo', 'ヒョウ', 'léopard'],
+        ['ミャ', 'mya', 'ミャンマー', 'Myanmar (rare)'], ['ミュ', 'myu', 'ミュージック', 'musique'], ['ミョ', 'myo', 'ミョウガ', 'gingembre myoga (rare)'],
+        ['リャ', 'rya', 'リャマ', 'lama (rare)'], ['リュ', 'ryu', 'リュック', 'sac à dos'], ['リョ', 'ryo', 'リョカン', 'auberge japonaise (rare)'],
+        ['ギャ', 'gya', 'ギャング', 'gang'], ['ギュ', 'gyu', 'ギュウニュウ', 'lait (rare)'], ['ギョ', 'gyo', 'ギョウザ', 'gyoza (rare)'],
+        ['ジャ', 'ja', 'ジャム', 'confiture'], ['ジュ', 'ju', 'ジュース', 'jus'], ['ジョ', 'jo', 'ジョギング', 'jogging'],
+        ['ビャ', 'bya', 'ビャク', 'rare'], ['ビュ', 'byu', 'インタビュー', 'interview (partie)'], ['ビョ', 'byo', 'ビョウイン', 'hôpital (rare)'],
+        ['ピャ', 'pya', 'ピャ', 'rare'], ['ピュ', 'pyu', 'コンピューター', 'ordinateur (partie)'], ['ピョ', 'pyo', 'ピョンピョン', 'sauter (rare)']
+      ].map(([k, r, ex, tr]) => ({ kana: k, romaji: r, example: ex, trans: tr, type: 'katakana' }));
+
+      const KANJI = [
+        ['一', 'ichi', '一つ (ひとつ)', 'un', 'Nombres'], ['二', 'ni', '二つ (ふたつ)', 'deux', 'Nombres'], ['三', 'san', '三つ (みっつ)', 'trois', 'Nombres'],
+        ['四', 'yon', '四つ (よっつ)', 'quatre', 'Nombres'], ['五', 'itsutsu', '五つ (いつつ)', 'cinq', 'Nombres'], ['六', 'roku', '六つ (むっつ)', 'six', 'Nombres'],
+        ['七', 'nana', '七つ (ななつ)', 'sept', 'Nombres'], ['八', 'hachi', '八つ (やっつ)', 'huit', 'Nombres'], ['九', 'kyuu', '九つ (ここのつ)', 'neuf', 'Nombres'],
+        ['十', 'juu', '十 (じゅう)', 'dix', 'Nombres'],
+        ['日', 'hi', '日曜日 (にちようび)', 'soleil / jour', 'Nature'], ['月', 'tsuki', '月曜日 (げつようび)', 'lune / mois', 'Nature'],
+        ['火', 'ka', '火曜日 (かようび)', 'feu', 'Nature'], ['水', 'mizu', '水曜日 (すいようび)', 'eau', 'Nature'],
+        ['木', 'ki', '木曜日 (もくようび)', 'arbre', 'Nature'], ['金', 'kin', '金曜日 (きんようび)', 'or / métal', 'Nature'],
+        ['土', 'tsuchi', '土曜日 (どようび)', 'terre', 'Nature'], ['山', 'yama', '富士山 (ふじさん)', 'montagne', 'Nature'],
+        ['川', 'kawa', '川岸 (かわぎし)', 'rivière', 'Nature'], ['天', 'ten', '天気 (てんき)', 'ciel', 'Nature'],
+        ['空', 'sora', '空 (そら)', 'ciel / vide', 'Nature'], ['雨', 'ame', '雨天 (うてん)', 'pluie', 'Nature'],
+        ['花', 'hana', '花見 (はなみ)', 'fleur', 'Nature'], ['石', 'ishi', '石けん (せっけん)', 'pierre', 'Nature'],
+        ['人', 'hito', '日本人 (にほんじん)', 'personne', 'Corps et personnes'], ['口', 'kuchi', '入口 (いりぐち)', 'bouche', 'Corps et personnes'],
+        ['目', 'me', '目玉 (めだま)', 'œil', 'Corps et personnes'], ['手', 'te', '上手 (じょうず)', 'main', 'Corps et personnes'],
+        ['足', 'ashi', '足音 (あしおと)', 'pied / jambe', 'Corps et personnes'], ['耳', 'mimi', '耳鼻科 (じびか)', 'oreille', 'Corps et personnes'],
+        ['心', 'kokoro', '安心 (あんしん)', 'cœur / esprit', 'Corps et personnes'], ['子', 'ko', '子供 (こども)', 'enfant', 'Corps et personnes'],
+        ['女', 'onna', '女の子 (おんなのこ)', 'femme', 'Corps et personnes'], ['男', 'otoko', '男の子 (おとこのこ)', 'homme', 'Corps et personnes'],
+        ['年', 'toshi', '今年 (ことし)', 'année', 'Temps'], ['今', 'ima', '今日 (きょう)', 'maintenant', 'Temps'],
+        ['時', 'toki', '時間 (じかん)', 'temps / heure', 'Temps'], ['分', 'fun', '五分 (ごふん)', 'minute', 'Temps'],
+        ['週', 'shuu', '今週 (こんしゅう)', 'semaine', 'Temps'], ['朝', 'asa', '朝食 (ちょうしょく)', 'matin', 'Temps'],
+        ['夜', 'yoru', '夜中 (よなか)', 'nuit', 'Temps'], ['前', 'mae', '午前 (ごぜん)', 'avant', 'Temps'],
+        ['後', 'ato', '午後 (ごご)', 'après', 'Temps'],
+        ['上', 'ue', '上手 (じょうず)', 'dessus', 'Lieu et taille'], ['下', 'shita', '地下 (ちか)', 'dessous', 'Lieu et taille'],
+        ['中', 'naka', '中学校 (ちゅうがっこう)', 'milieu / intérieur', 'Lieu et taille'], ['大', 'ookii', '大学 (だいがく)', 'grand', 'Lieu et taille'],
+        ['小', 'chiisai', '小学校 (しょうがっこう)', 'petit', 'Lieu et taille'], ['出', 'deru', '出口 (でぐち)', 'sortir', 'Lieu et taille'],
+        ['入', 'hairu', '入学 (にゅうがく)', 'entrer', 'Lieu et taille'], ['左', 'hidari', '左右 (さゆう)', 'gauche', 'Lieu et taille'],
+        ['右', 'migi', '右手 (みぎて)', 'droite', 'Lieu et taille'], ['学', 'manabu', '学生 (がくせい)', 'étudier / école', 'Lieu et taille'],
+        ['校', 'kou', '学校 (がっこう)', 'école', 'Lieu et taille'], ['生', 'sei', '先生 (せんせい)', 'vie / naissance', 'Lieu et taille'],
+        ['先', 'saki', '先生 (せんせい)', 'avant / précédent', 'Lieu et taille'], ['国', 'kuni', '外国 (がいこく)', 'pays', 'Lieu et taille'],
+        ['語', 'go', '日本語 (にほんご)', 'langue', 'Lieu et taille']
+      ].map(([k, r, ex, tr, cat]) => ({ kana: k, romaji: r, example: ex, trans: tr, type: 'kanji', category: cat }));
+
+      const STORAGE_KEY = 'kanaDojoState_v4';
+      const OLD_STORAGE_KEYS = ['kanaDojoState_v3', 'kanaDojoState_v2'];
+
+      let state = {
+        mode: 'hiragana',
+        includeYoon: false,
+        studyType: 'cards',
+        boxes: new Map(),
+        deck: [],
+        current: null,
+        flipped: false,
+        streak: 0,
+        dark: false,
+        autoplay: true,
+        rate: 0.8,
+        totalReviewed: 0,
+        totalCorrect: 0,
+        quiz: { options: [], correctIdx: -1, sessionTotal: 0, sessionCorrect: 0, locked: false },
+        chrono: { running: false, timeLeft: 60, score: 0, best: 0, timerId: null, options: [], correctIdx: -1, locked: false }
+      };
+
+      // ================================================================
+      // ÉLÉMENTS DOM
+      // ================================================================
+      const glyphEl = document.getElementById('glyph');
+      const romajiBackEl = document.getElementById('romajiBack');
+      const subtypeBackEl = document.getElementById('subtypeBack');
+      const exampleBox = document.getElementById('exampleBox');
+      const cardEl = document.getElementById('card');
+      const stampEl = document.getElementById('stamp');
+      const actionsEl = document.getElementById('actions');
+      const tapHintEl = document.getElementById('tapHint');
+      const progressFill = document.getElementById('progressFill');
+      const streakBadge = document.getElementById('streakBadge');
+      const themeToggle = document.getElementById('themeToggle');
+      const accuracyLine = document.getElementById('accuracyLine');
+      const totalReviewedLine = document.getElementById('totalReviewedLine');
+
+      const settingsToggle = document.getElementById('settingsToggle');
+      const settingsPanel = document.getElementById('settingsPanel');
+      const autoplayToggle = document.getElementById('autoplayToggle');
+      const rateRange = document.getElementById('rateRange');
+      const exportBtn = document.getElementById('exportBtn');
+      const importBtn = document.getElementById('importBtn');
+      const importFile = document.getElementById('importFile');
+      const resetBtn = document.getElementById('resetBtn');
+      const yoonToggle = document.getElementById('yoonToggle');
+      const yoonRow = document.getElementById('yoonRow');
+
+      const cardZone = document.getElementById('cardZone');
+      const quizZone = document.getElementById('quizZone');
+      const chronoZone = document.getElementById('chronoZone');
+      const quizGlyph = document.getElementById('quizGlyph');
+      const quizOptionsEl = document.getElementById('quizOptions');
+      const quizScoreEl = document.getElementById('quizScore');
+
+      const chronoStart = document.getElementById('chronoStart');
+      const chronoPlay = document.getElementById('chronoPlay');
+      const chronoResult = document.getElementById('chronoResult');
+      const chronoTimerEl = document.getElementById('chronoTimer');
+      const chronoScoreEl = document.getElementById('chronoScore');
+      const chronoGlyph = document.getElementById('chronoGlyph');
+      const chronoOptionsEl = document.getElementById('chronoOptions');
+      const chronoBestEl = document.getElementById('chronoBest');
+      const chronoFinalScoreEl = document.getElementById('chronoFinalScore');
+      const chronoStartBtn = document.getElementById('chronoStartBtn');
+      const chronoRestartBtn = document.getElementById('chronoRestartBtn');
+
+      const viewStudyBtn = document.getElementById('viewStudyBtn');
+      const viewGridsBtn = document.getElementById('viewGridsBtn');
+      const studyView = document.getElementById('studyView');
+      const gridView = document.getElementById('gridView');
+
+      // ================================================================
+      // DECK
+      // ================================================================
+      function buildDeck(mode, includeYoon) {
+        let base;
+        if (mode === 'hiragana') base = HIRAGANA.slice();
+        else if (mode === 'katakana') base = KATAKANA.slice();
+        else if (mode === 'kanji') return KANJI.slice();
+        else base = HIRAGANA.concat(KATAKANA);
+
+        if (includeYoon) {
+          if (mode === 'hiragana') base = base.concat(HIRAGANA_YOON);
+          else if (mode === 'katakana') base = base.concat(KATAKANA_YOON);
+          else base = base.concat(HIRAGANA_YOON, KATAKANA_YOON);
+        }
+        return base;
+      }
+
+      function saveState() {
+        try {
+          const obj = {
+            mode: state.mode, includeYoon: state.includeYoon, studyType: state.studyType,
+            boxes: Array.from(state.boxes.entries()), streak: state.streak, dark: state.dark,
+            autoplay: state.autoplay, rate: state.rate, totalReviewed: state.totalReviewed,
+            totalCorrect: state.totalCorrect, chronoBest: state.chrono.best
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const k of OLD_STORAGE_KEYS) { const old = localStorage.getItem(k); if (old) { raw = old; break; } }
+          }
+          if (!raw) return false;
+          const obj = JSON.parse(raw);
+          state.mode = obj.mode || 'hiragana';
+          state.includeYoon = !!obj.includeYoon;
+          state.boxes = new Map(obj.boxes || []);
+          state.streak = obj.streak || 0;
+          state.dark = obj.dark || false;
+          state.autoplay = obj.autoplay !== undefined ? obj.autoplay : true;
+          state.rate = obj.rate || 0.8;
+          state.totalReviewed = obj.totalReviewed || 0;
+          state.totalCorrect = obj.totalCorrect || 0;
+          state.chrono.best = obj.chronoBest || 0;
+          return true;
+        } catch (_) { return false; }
+      }
+
+      function speak(text) {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const ut = new SpeechSynthesisUtterance(text);
+          ut.lang = 'ja-JP';
+          ut.rate = state.rate;
+          window.speechSynthesis.speak(ut);
+        }
+      }
+
+      function applyTheme() {
+        if (state.dark) { document.body.setAttribute('data-theme', 'dark'); themeToggle.textContent = '☀️ Jour'; }
+        else { document.body.removeAttribute('data-theme'); themeToggle.textContent = '🌙 Nuit'; }
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        return a;
+      }
+
+      function initMode(mode, keepLoaded) {
+        state.mode = mode;
+        state.deck = buildDeck(mode, state.includeYoon);
+        yoonRow.style.display = (mode === 'kanji') ? 'none' : 'flex';
+        if (!keepLoaded || state.boxes.size === 0) {
+          const boxes = new Map();
+          state.deck.forEach((_, i) => boxes.set(i, state.boxes.get(i) || 1));
+          state.boxes = boxes;
+        }
+        applyTheme();
+        updateStats();
+        if (state.studyType === 'cards') nextCard();
+        else if (state.studyType === 'quiz') nextQuizCard();
+      }
+
+      // ================================================================
+      // MODE CARTES
+      // ================================================================
+      function pickNextIndex() {
+        const pool = [];
+        state.deck.forEach((_, i) => {
+          const box = state.boxes.get(i) || 1;
+          const weight = Math.max(1, 6 - box);
+          for (let k = 0; k < weight; k++) pool.push(i);
+        });
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function nextCard() {
+        state.flipped = false;
+        cardEl.classList.remove('flipped');
+        const idx = pickNextIndex();
+        const card = state.deck[idx];
+        state.current = { card, idx };
+
+        glyphEl.textContent = card.kana;
+        glyphEl.classList.toggle('katakana-glyph', card.type === 'katakana');
+        glyphEl.classList.toggle('kanji-glyph', card.type === 'kanji');
+        romajiBackEl.textContent = card.romaji;
+        subtypeBackEl.textContent = card.type.toUpperCase();
+        exampleBox.textContent = `Ex: ${card.example} (${card.trans})`;
+
+        actionsEl.style.visibility = 'hidden';
+        tapHintEl.textContent = 'Clique sur la carte pour révéler la lecture';
+      }
+
+      function flipCard() {
+        if (state.flipped) return;
+        state.flipped = true;
+        cardEl.classList.add('flipped');
+        actionsEl.style.visibility = 'visible';
+        tapHintEl.textContent = '';
+        if (state.autoplay) speak(state.current.card.kana);
+      }
+
+      function answerCard(knewIt) {
+        if (!state.current) return;
+        const idx = state.current.idx;
+        let box = state.boxes.get(idx) || 1;
+        state.totalReviewed++;
+        if (knewIt) {
+          box = Math.min(5, box + 1);
+          state.streak++;
+          state.totalCorrect++;
+          stampEl.classList.remove('stamping');
+          void stampEl.offsetWidth;
+          stampEl.classList.add('stamping');
+        } else { box = 1; state.streak = 0; }
+        state.boxes.set(idx, box);
+        updateStats();
+        saveState();
+        setTimeout(nextCard, knewIt ? 250 : 50);
+      }
+
+      // ================================================================
+      // MODE QCM
+      // ================================================================
+      function makeOptions(card, deck) {
+        const distractors = shuffle(deck.filter(c => c.romaji !== card.romaji)).slice(0, 3).map(c => c.romaji);
+        const options = shuffle([card.romaji, ...distractors]);
+        return { options, correctIdx: options.indexOf(card.romaji) };
+      }
+
+      function renderOptions(container, options, onPick) {
+        container.innerHTML = '';
+        options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'quiz-opt';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => onPick(i, btn, container));
+          container.appendChild(btn);
+        });
+      }
+
+      function nextQuizCard() {
+        if (state.deck.length < 4) return;
+        const idx = Math.floor(Math.random() * state.deck.length);
+        const card = state.deck[idx];
+        state.quiz.locked = false;
+        quizGlyph.textContent = card.kana;
+        quizGlyph.classList.toggle('katakana-glyph', card.type === 'katakana');
+        quizGlyph.classList.toggle('kanji-glyph', card.type === 'kanji');
+        const { options, correctIdx } = makeOptions(card, state.deck);
+        state.quiz.options = options;
+        state.quiz.correctIdx = correctIdx;
+        state.quiz.currentCard = card;
+        renderOptions(quizOptionsEl, options, handleQuizPick);
+        quizScoreEl.textContent = `Score de la session : ${state.quiz.sessionCorrect} / ${state.quiz.sessionTotal}`;
+      }
+
+      function handleQuizPick(i, btn, container) {
+        if (state.quiz.locked) return;
+        state.quiz.locked = true;
+        const correct = i === state.quiz.correctIdx;
+        const buttons = container.querySelectorAll('.quiz-opt');
+        buttons[state.quiz.correctIdx].classList.add('correct');
+        if (!correct) btn.classList.add('wrong');
+
+        state.quiz.sessionTotal++;
+        state.totalReviewed++;
+        if (correct) { state.quiz.sessionCorrect++; state.totalCorrect++; state.streak++; }
+        else { state.streak = 0; }
+        if (state.autoplay) speak(state.quiz.currentCard.kana);
+        updateStats();
+        saveState();
+        setTimeout(nextQuizCard, 700);
+      }
+
+      // ================================================================
+      // MODE CHRONO
+      // ================================================================
+      function startChrono() {
+        state.chrono.running = true;
+        state.chrono.timeLeft = 60;
+        state.chrono.score = 0;
+        chronoStart.style.display = 'none';
+        chronoResult.style.display = 'none';
+        chronoPlay.style.display = 'flex';
+        chronoScoreEl.textContent = `Score : 0`;
+        chronoTimerEl.textContent = `60s`;
+        nextChronoCard();
+        state.chrono.timerId = setInterval(() => {
+          state.chrono.timeLeft--;
+          chronoTimerEl.textContent = `${state.chrono.timeLeft}s`;
+          if (state.chrono.timeLeft <= 0) endChrono();
+        }, 1000);
+      }
+
+      function nextChronoCard() {
+        if (state.deck.length < 4) return;
+        const idx = Math.floor(Math.random() * state.deck.length);
+        const card = state.deck[idx];
+        state.chrono.locked = false;
+        chronoGlyph.textContent = card.kana;
+        chronoGlyph.classList.toggle('katakana-glyph', card.type === 'katakana');
+        chronoGlyph.classList.toggle('kanji-glyph', card.type === 'kanji');
+        const { options, correctIdx } = makeOptions(card, state.deck);
+        state.chrono.options = options;
+        state.chrono.correctIdx = correctIdx;
+        state.chrono.currentCard = card;
+        renderOptions(chronoOptionsEl, options, handleChronoPick);
+      }
+
+      function handleChronoPick(i, btn, container) {
+        if (state.chrono.locked || !state.chrono.running) return;
+        state.chrono.locked = true;
+        const correct = i === state.chrono.correctIdx;
+        const buttons = container.querySelectorAll('.quiz-opt');
+        buttons[state.chrono.correctIdx].classList.add('correct');
+        if (!correct) btn.classList.add('wrong');
+        state.totalReviewed++;
+        if (correct) { state.chrono.score++; state.totalCorrect++; chronoScoreEl.textContent = `Score : ${state.chrono.score}`; }
+        updateStats();
+        setTimeout(() => { if (state.chrono.running) nextChronoCard(); }, 350);
+      }
+
+      function endChrono() {
+        clearInterval(state.chrono.timerId);
+        state.chrono.running = false;
+        chronoPlay.style.display = 'none';
+        chronoResult.style.display = 'block';
+        chronoFinalScoreEl.textContent = state.chrono.score;
+        if (state.chrono.score > state.chrono.best) state.chrono.best = state.chrono.score;
+        chronoBestEl.textContent = `Record : ${state.chrono.best}`;
+        saveState();
+      }
+
+      // ================================================================
+      // STATISTIQUES
+      // ================================================================
+      function updateStats() {
+        let b12 = 0, b3 = 0, b4 = 0, b5 = 0;
+        for (const v of state.boxes.values()) {
+          if (v <= 2) b12++; else if (v === 3) b3++; else if (v === 4) b4++; else b5++;
+        }
+        document.getElementById('rankBeginner').textContent = b12;
+        document.getElementById('rankMiddle').textContent = b3;
+        document.getElementById('rankAdvanced').textContent = b4;
+        document.getElementById('rankMaster').textContent = b5;
+        streakBadge.textContent = `🔥 Série : ${state.streak}`;
+        const total = state.deck.length || 1;
+        const progress = ((b3 * 0.3 + b4 * 0.6 + b5 * 1) / total) * 100;
+        progressFill.style.width = Math.min(100, Math.max(0, progress)) + '%';
+        const acc = state.totalReviewed > 0 ? Math.round((state.totalCorrect / state.totalReviewed) * 100) : null;
+        accuracyLine.textContent = acc === null ? 'Précision globale : —' : `Précision globale : ${acc}% (${state.totalCorrect}/${state.totalReviewed})`;
+        totalReviewedLine.textContent = `${state.totalReviewed} cartes vues`;
+        chronoBestEl.textContent = `Record : ${state.chrono.best}`;
+      }
+
+      // ================================================================
+      // BASCULE TYPES D'ÉTUDE
+      // ================================================================
+      function switchStudyType(type) {
+        state.studyType = type;
+        cardZone.style.display = type === 'cards' ? 'flex' : 'none';
+        quizZone.classList.toggle('active', type === 'quiz');
+        chronoZone.classList.toggle('active', type === 'chrono');
+        document.querySelectorAll('.study-tab').forEach(t => t.classList.toggle('active', t.dataset.study === type));
+        if (type === 'cards') nextCard();
+        else if (type === 'quiz') { state.quiz.sessionTotal = 0; state.quiz.sessionCorrect = 0; nextQuizCard(); }
+        else if (type === 'chrono') {
+          clearInterval(state.chrono.timerId);
+          state.chrono.running = false;
+          chronoStart.style.display = 'block';
+          chronoPlay.style.display = 'none';
+          chronoResult.style.display = 'none';
+        }
+        saveState();
+      }
+
+      // ================================================================
+      // GRILLES DE RÉFÉRENCE
+      // ================================================================
+      const GOJUON_SEION = [
+        { label: '', cells: [['あ','a'],['い','i'],['う','u'],['え','e'],['お','o']] },
+        { label: 'k', cells: [['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko']] },
+        { label: 's', cells: [['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so']] },
+        { label: 't', cells: [['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to']] },
+        { label: 'n', cells: [['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no']] },
+        { label: 'h', cells: [['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho']] },
+        { label: 'm', cells: [['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo']] },
+        { label: 'y', cells: [['や','ya'],null,['ゆ','yu'],null,['よ','yo']] },
+        { label: 'r', cells: [['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro']] },
+        { label: 'w', cells: [['わ','wa'],null,null,null,['を','wo']] },
+        { label: '', cells: [['ん','n'],null,null,null,null] }
+      ];
+      const GOJUON_DAKUTEN = [
+        { label: 'g', cells: [['が','ga'],['ぎ','gi'],['ぐ','gu'],['げ','ge'],['ご','go']] },
+        { label: 'z', cells: [['ざ','za'],['じ','ji'],['ず','zu'],['ぜ','ze'],['ぞ','zo']] },
+        { label: 'd', cells: [['だ','da'],['ぢ','ji'],['づ','zu'],['で','de'],['ど','do']] },
+        { label: 'b', cells: [['ば','ba'],['び','bi'],['ぶ','bu'],['べ','be'],['ぼ','bo']] },
+        { label: 'p', cells: [['ぱ','pa'],['ぴ','pi'],['ぷ','pu'],['ぺ','pe'],['ぽ','po']] }
+      ];
+      const YOON_ROWS_H = [
+        { label: 'ky', cells: [['きゃ','kya'],['きゅ','kyu'],['きょ','kyo']] },
+        { label: 'sh', cells: [['しゃ','sha'],['しゅ','shu'],['しょ','sho']] },
+        { label: 'ch', cells: [['ちゃ','cha'],['ちゅ','chu'],['ちょ','cho']] },
+        { label: 'ny', cells: [['にゃ','nya'],['にゅ','nyu'],['にょ','nyo']] },
+        { label: 'hy', cells: [['ひゃ','hya'],['ひゅ','hyu'],['ひょ','hyo']] },
+        { label: 'my', cells: [['みゃ','mya'],['みゅ','myu'],['みょ','myo']] },
+        { label: 'ry', cells: [['りゃ','rya'],['りゅ','ryu'],['りょ','ryo']] },
+        { label: 'gy', cells: [['ぎゃ','gya'],['ぎゅ','gyu'],['ぎょ','gyo']] },
+        { label: 'j', cells: [['じゃ','ja'],['じゅ','ju'],['じょ','jo']] },
+        { label: 'by', cells: [['びゃ','bya'],['びゅ','byu'],['びょ','byo']] },
+        { label: 'py', cells: [['ぴゃ','pya'],['ぴゅ','pyu'],['ぴょ','pyo']] }
+      ];
+      const toKatakana = (row) => ({ label: row.label, cells: row.cells.map(c => c ? [hiraToKata(c[0]), c[1]] : null) });
+      function hiraToKata(str) {
+        return str.split('').map(ch => {
+          const code = ch.charCodeAt(0);
+          if (code >= 0x3041 && code <= 0x3096) return String.fromCharCode(code + 0x60);
+          return ch;
+        }).join('');
+      }
+      const GOJUON_SEION_K = GOJUON_SEION.map(toKatakana);
+      const GOJUON_DAKUTEN_K = GOJUON_DAKUTEN.map(toKatakana);
+      const YOON_ROWS_K = YOON_ROWS_H.map(toKatakana);
+
+      function renderKanaTable(container, rows, yoon) {
+        rows.forEach(row => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'gz-row' + (yoon ? ' yoon' : '');
+          const labelEl = document.createElement('div');
+          labelEl.className = 'gz-label';
+          labelEl.textContent = row.label;
+          rowEl.appendChild(labelEl);
+          row.cells.forEach(cell => {
+            const cellEl = document.createElement('div');
+            if (!cell) { cellEl.className = 'gz-cell empty'; }
+            else {
+              cellEl.className = 'gz-cell';
+              cellEl.innerHTML = `<span class="ch">${cell[0]}</span><span class="rj">${cell[1]}</span>`;
+              cellEl.addEventListener('click', () => speak(cell[0]));
+            }
+            rowEl.appendChild(cellEl);
+          });
+          container.appendChild(rowEl);
+        });
+      }
+
+      function buildKanaGrid(container, seion, dakuten, yoonRows) {
+        container.innerHTML = '';
+        const t1 = document.createElement('div');
+        t1.className = 'gz-section-title';
+        t1.textContent = 'Syllabaire de base (seion)';
+        container.appendChild(t1);
+        renderKanaTable(container, seion, false);
+
+        const t2 = document.createElement('div');
+        t2.className = 'gz-section-title';
+        t2.textContent = 'Sons voisés (dakuten / handakuten)';
+        container.appendChild(t2);
+        renderKanaTable(container, dakuten, false);
+
+        const t3 = document.createElement('div');
+        t3.className = 'gz-section-title';
+        t3.textContent = 'Combinaisons (yōon)';
+        container.appendChild(t3);
+        renderKanaTable(container, yoonRows, true);
+      }
+
+      function buildKanjiGrid(container) {
+        container.innerHTML = '';
+        const categories = [];
+        KANJI.forEach(k => { if (!categories.includes(k.category)) categories.push(k.category); });
+        categories.forEach(cat => {
+          const title = document.createElement('div');
+          title.className = 'gz-section-title';
+          title.textContent = cat;
+          container.appendChild(title);
+
+          const grid = document.createElement('div');
+          grid.className = 'kanji-grid';
+          KANJI.filter(k => k.category === cat).forEach(k => {
+            const cell = document.createElement('div');
+            cell.className = 'kanji-cell';
+            cell.innerHTML = `<span class="ch">${k.kana}</span><span class="rj">${k.romaji}</span><span class="mn">${k.trans}</span>`;
+            cell.addEventListener('click', () => speak(k.kana));
+            grid.appendChild(cell);
+          });
+          container.appendChild(grid);
+        });
+      }
+
+      function initGrids() {
+        buildKanaGrid(document.getElementById('gridHiragana'), GOJUON_SEION, GOJUON_DAKUTEN, YOON_ROWS_H);
+        buildKanaGrid(document.getElementById('gridKatakana'), GOJUON_SEION_K, GOJUON_DAKUTEN_K, YOON_ROWS_K);
+        buildKanjiGrid(document.getElementById('gridKanji'));
+      }
+
+      // ================================================================
+      // ÉVÉNEMENTS
+      // ================================================================
+      cardEl.addEventListener('click', flipCard);
+      document.getElementById('btnAgain').addEventListener('click', (e) => { e.stopPropagation(); answerCard(false); });
+      document.getElementById('btnGood').addEventListener('click', (e) => { e.stopPropagation(); answerCard(true); });
+      const playAudio = (e) => { e.stopPropagation(); speak(state.current.card.kana); };
+      document.getElementById('audioBtnFront').addEventListener('click', playAudio);
+      document.getElementById('audioBtnBack').addEventListener('click', playAudio);
+
+      themeToggle.addEventListener('click', () => { state.dark = !state.dark; applyTheme(); saveState(); });
+      settingsToggle.addEventListener('click', () => settingsPanel.classList.toggle('open'));
+      autoplayToggle.addEventListener('change', () => { state.autoplay = autoplayToggle.checked; saveState(); });
+      rateRange.addEventListener('input', () => { state.rate = parseFloat(rateRange.value); saveState(); });
+
+      exportBtn.addEventListener('click', () => {
+        const data = {
+          mode: state.mode, includeYoon: state.includeYoon, boxes: Array.from(state.boxes.entries()),
+          streak: state.streak, dark: state.dark, autoplay: state.autoplay, rate: state.rate,
+          totalReviewed: state.totalReviewed, totalCorrect: state.totalCorrect, chronoBest: state.chrono.best
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'kana-dojo-progression.json'; a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      importBtn.addEventListener('click', () => importFile.click());
+      importFile.addEventListener('change', () => {
+        const file = importFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const obj = JSON.parse(reader.result);
+            state.boxes = new Map(obj.boxes || []);
+            state.streak = obj.streak || 0;
+            state.dark = obj.dark || false;
+            state.autoplay = obj.autoplay !== undefined ? obj.autoplay : true;
+            state.rate = obj.rate || 0.8;
+            state.totalReviewed = obj.totalReviewed || 0;
+            state.totalCorrect = obj.totalCorrect || 0;
+            state.chrono.best = obj.chronoBest || 0;
+            state.includeYoon = !!obj.includeYoon;
+            yoonToggle.checked = state.includeYoon;
+            autoplayToggle.checked = state.autoplay;
+            rateRange.value = state.rate;
+            applyTheme();
+            initMode(obj.mode || state.mode, true);
+            saveState();
+          } catch (_) { alert("Fichier de progression invalide."); }
+        };
+        reader.readAsText(file);
+        importFile.value = '';
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (confirm('Réinitialiser toute la progression ?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          OLD_STORAGE_KEYS.forEach(k => localStorage.removeItem(k));
+          state.streak = 0; state.totalReviewed = 0; state.totalCorrect = 0; state.chrono.best = 0;
+          state.boxes = new Map();
+          initMode(state.mode, false);
+          saveState();
+        }
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          initMode(btn.dataset.mode, true);
+          saveState();
+        });
+      });
+
+      yoonToggle.addEventListener('change', () => { state.includeYoon = yoonToggle.checked; initMode(state.mode, true); saveState(); });
+      document.querySelectorAll('.study-tab').forEach(tab => tab.addEventListener('click', () => switchStudyType(tab.dataset.study)));
+      chronoStartBtn.addEventListener('click', startChrono);
+      chronoRestartBtn.addEventListener('click', startChrono);
+
+      viewStudyBtn.addEventListener('click', () => {
+        viewStudyBtn.classList.add('active'); viewGridsBtn.classList.remove('active');
+        studyView.style.display = 'block'; gridView.style.display = 'none';
+      });
+      viewGridsBtn.addEventListener('click', () => {
+        viewGridsBtn.classList.add('active'); viewStudyBtn.classList.remove('active');
+        studyView.style.display = 'none'; gridView.style.display = 'block';
+      });
+      document.querySelectorAll('.grid-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.grid-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          document.querySelectorAll('.grid-panel').forEach(p => p.classList.remove('active'));
+          document.getElementById('grid' + tab.dataset.grid.charAt(0).toUpperCase() + tab.dataset.grid.slice(1)).classList.add('active');
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.studyType !== 'cards' || studyView.style.display === 'none') return;
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (!state.flipped) flipCard(); else speak(state.current.card.kana);
+        } else if (state.flipped) {
+          if (e.key === 'ArrowLeft' || e.key === '1') answerCard(false);
+          if (e.key === 'ArrowRight' || e.key === '2') answerCard(true);
+        }
+      });
+
+      // ================================================================
+      // LANCEMENT
+      // ================================================================
+      loadState();
+      yoonToggle.checked = state.includeYoon;
+      autoplayToggle.checked = state.autoplay;
+      rateRange.value = state.rate;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      applyTheme();
+      initGrids();
+      initMode(state.mode, true);
+    })();
+  </script>
+</body>
+</html>
