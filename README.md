@@ -1,0 +1,2 @@
+# Kana-dojo
+Learn japanese
